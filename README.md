@@ -1,8 +1,14 @@
 # Multi-Env K8s Platform with GitOps
 
+<div align="center">
+  <img src="assets/kubernetes-gitops-banner.svg" alt="Multi-environment Kubernetes GitOps project banner" width="100%"/>
+</div>
+
 Production-style Kubernetes platform on **AWS EKS** with **Terraform**, **ArgoCD** (app-of-apps), strict **dev / staging / prod** separation, **RBAC**, default-deny **NetworkPolicies**, and PR-based **automated promotion**.
 
-See [docs/architecture.md](docs/architecture.md) for the diagram and design decisions.
+![Kubernetes GitOps architecture](docs/architecture.svg)
+
+See [docs/architecture.md](docs/architecture.md) for the detailed design decisions and [docs/runbook.md](docs/runbook.md) for operational guidance.
 
 ## Layout
 ```
