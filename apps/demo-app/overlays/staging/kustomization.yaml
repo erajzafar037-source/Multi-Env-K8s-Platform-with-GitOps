@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+# The promotion workflow rewrites newTag below (never "latest")
+images:
+  - name: ghcr.io/erajzafar037-source/multi-env-k8s-demo-app
+    newTag: "sha-0000000"
+configMapGenerator:
+  - name: demo-app-config
+    namespace: demo
+    behavior: merge
+    literals: [message=Hello from staging]
+patches:
+  - target: { kind: Deployment, name: demo-app }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: HorizontalPodAutoscaler, name: demo-app }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 2
+      - op: replace
+        path: /spec/maxReplicas
+        value: 4
+  - target: { kind: ExternalSecret, name: demo-app-secrets }
+    patch: |-
+      - op: replace
+        path: /spec/data/0/remoteRef/key
+        value: k8s-platform/staging/demo-app
