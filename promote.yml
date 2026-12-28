@@ -1,0 +1,38 @@
+name: promote
+# Copies the image tag from one environment to the next by opening a PR.
+# dev -> staging -> prod. Prod PRs need CODEOWNERS approval (enable branch protection).
+on:
+  workflow_dispatch:
+    inputs:
+      from_env:
+        description: Source env
+        required: true
+        type: choice
+        options: [dev, staging]
+      to_env:
+        description: Target env
+        required: true
+        type: choice
+        options: [staging, prod]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read tag from source overlay
+        id: tag
+        run: |
+          TAG=$(grep 'newTag:' apps/demo-app/overlays/${{ inputs.from_env }}/kustomization.yaml | awk '{print $2}' | tr -d '"')
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Write tag to target overlay
+        run: |
+          sed -i "s/newTag: .*/newTag: \"${{ steps.tag.outputs.tag }}\"/" apps/demo-app/overlays/${{ inputs.to_env }}/kustomization.yaml
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          branch: promote/${{ inputs.to_env }}-${{ steps.tag.outputs.tag }}
+          title: "Promote ${{ steps.tag.outputs.tag }} to ${{ inputs.to_env }}"
+          body: "Automated promotion from `${{ inputs.from_env }}` to `${{ inputs.to_env }}`."
+          commit-message: "promote ${{ steps.tag.outputs.tag }} to ${{ inputs.to_env }}"
