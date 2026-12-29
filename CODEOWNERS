@@ -1,4 +1,0 @@
-# Require review for production changes
-/apps/demo-app/overlays/prod/ @erajzafar037-source
-/gitops/clusters/prod/        @erajzafar037-source
-/terraform/envs/prod/         @erajzafar037-source
